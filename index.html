@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة نسب الإمام أحمد الحسن</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #f8fafc, #e2e8f0);
+            min-height: 100vh;
+        }
+        
+        .tree-container {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .person-card {
+            background: white;
+            border-radius: 16px;
+            padding: 45px 35px;
+            margin: 20px auto;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+            border-right: 6px solid #3b82f6;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            width: 100%;
+            max-width: 550px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .imam-card {
+            border-right-color: #dc2626;
+            background: linear-gradient(135deg, #fef2f2, #ffffff);
+            box-shadow: 0 6px 30px rgba(220, 38, 38, 0.25);
+            min-height: 200px;
+            padding: 45px 35px;
+        }
+        
+        .person-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .imam-card:hover {
+            box-shadow: 0 10px 35px rgba(220, 38, 38, 0.35);
+        }
+        
+        .crown {
+            color: #dc2626;
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .person-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+            line-height: 1.3;
+            text-align: center;
+        }
+        
+        .imam-card .person-name {
+            font-size: 2rem;
+            color: #dc2626;
+            margin-bottom: 15px;
+        }
+        
+        .person-title {
+            color: #6b7280;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.4;
+        }
+        
+        .imam-card .person-title {
+            font-size: 1.3rem;
+            color: #b91c1c;
+            font-weight: 700;
+        }
+        
+        .connection-line {
+            width: 3px;
+            height: 25px;
+            background: #d1d5db;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .connection-line::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: #3b82f6;
+            border-radius: 50%;
+        }
+        
+        .generation-container {
+            width: 100%;
+        }
+        
+        .expand-button {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        .expand-button:hover {
+            background: #2563eb;
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .expand-button.expanded {
+            background: #dc2626;
+        }
+        
+        .expand-button.expanded:hover {
+            background: #b91c1c;
+        }
+        
+        .children-container {
+            display: none;
+            margin-top: 10px;
+            padding: 0;
+            border: none;
+        }
+        
+        .children-container.active {
+            display: block;
+            animation: slideDown 0.4s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .info-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .info-modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .control-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .control-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .header {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+        
+        .dates-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            width: 100%;
+        }
+        
+        .birth-date {
+            color: #059669;
+            font-weight: 600;
+        }
+        
+        .death-date {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        
+        .important-note-section {
+            margin: 60px auto;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+        
+        .note-container {
+            background: linear-gradient(135deg, #fef3c7, #ffffff);
+            border: 3px solid #f59e0b;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.2);
+        }
+        
+        .note-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+        
+        .warning-icon {
+            font-size: 2.5rem;
+        }
+        
+        .note-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #b45309;
+            margin: 0;
+        }
+        
+        .note-content {
+            line-height: 1.8;
+            color: #374151;
+        }
+        
+        .main-note {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #b45309;
+            background: rgba(245, 158, 11, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-right: 5px solid #f59e0b;
+        }
+        
+        .detailed-explanation p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+        
+        .hadith-quote {
+            background: linear-gradient(135deg, #e0f2fe, #ffffff);
+            border: 2px solid #0284c7;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .hadith-quote::before {
+            content: '📜';
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+        }
+        
+        .hadith-quote p {
+            font-size: 1.3rem;
+            color: #0c4a6e;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        
+        .hadith-quote cite {
+            display: block;
+            text-align: left;
+            font-size: 1.1rem;
+            color: #0369a1;
+            font-weight: 600;
+        }
+        
+        .evidence-section {
+            background: rgba(34, 197, 94, 0.05);
+            border: 2px solid #22c55e;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .evidence-section h3 {
+            font-size: 1.6rem;
+            color: #15803d;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        .evidence-section p {
+            font-size: 1.15rem;
+            color: #166534;
+        }
+
+        .gallery-section {
+            margin: 60px auto;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+        
+        .gallery-container {
+            background: linear-gradient(135deg, #f0f9ff, #ffffff);
+            border: 3px solid #0284c7;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(2, 132, 199, 0.2);
+        }
+        
+        .gallery-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+        
+        .gallery-icon {
+            font-size: 2.5rem;
+        }
+        
+        .gallery-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0c4a6e;
+            margin: 0;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .gallery-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: white;
+        }
+        
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+        
+        .zoom-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .gallery-overlay p {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .image-modal.active {
+            display: flex;
+        }
+        
+        .image-modal-content {
+            position: relative;
+            max-width: 95%;
+            max-height: 95%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-modal-content img {
+            max-width: 95vw;
+            max-height: 95vh;
+            width: auto;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            object-fit: contain;
+        }
+        
+        .image-close-button {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 3px 15px rgba(239, 68, 68, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .image-close-button:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .image-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .image-control-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-control-btn:hover {
+            background: #2563eb;
+            transform: scale(1.1);
+        }
+
+        .zoomable-image {
+            transition: transform 0.3s ease;
+            cursor: zoom-in;
+        }
+
+        .zoomable-image.zoomed {
+            cursor: zoom-out;
+        }
+
+        @media (max-width: 768px) {
+            .person-card {
+                padding: 40px 30px;
+                min-height: 180px;
+            }
+            
+            .imam-card {
+                padding: 40px 30px;
+                min-height: 180px;
+            }
+            
+            .person-name {
+                font-size: 1.8rem;
+            }
+            
+            .imam-card .person-name {
+                font-size: 1.8rem;
+            }
+            
+            .person-title {
+                font-size: 1.2rem;
+            }
+            
+            .imam-card .person-title {
+                font-size: 1.2rem;
+            }
+            
+            .note-container {
+                padding: 25px;
+            }
+            
+            .note-header h2 {
+                font-size: 2rem;
+            }
+            
+            .main-note {
+                font-size: 1.2rem;
+                padding: 20px;
+            }
+            
+            .detailed-explanation p {
+                font-size: 1.1rem;
+            }
+            
+            .hadith-quote p {
+                font-size: 1.1rem;
+            }
+            
+            .evidence-section h3 {
+                font-size: 1.4rem;
+            }
+            
+            .evidence-section p {
+                font-size: 1.05rem;
+            }
+
+            .gallery-container {
+                padding: 25px;
+            }
+            
+            .gallery-header h2 {
+                font-size: 2rem;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>شجرة نسب الإمام أحمد الحسن</h1>
+        <p>سلسلة النسب الشريف من آل البيت الكرام عليهم السلام</p>
+    </div>
+
+    <!-- Tree Container -->
+    <div class="tree-container">
+        <div id="familyTree">
+            <!-- Tree will be generated here -->
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="info-modal" id="infoModal">
+        <div class="modal-content">
+            <button class="close-button" onclick="closeModal()">×</button>
+            <div id="modalContent">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Gallery Section -->
+    <div class="gallery-section">
+        <div class="gallery-container">
+            <div class="gallery-header">
+                <span class="gallery-icon">🖼️</span>
+                <h2>معرض الصور التوثيقية</h2>
+            </div>
+            
+            <div class="gallery-grid">
+                <div class="gallery-item" onclick="openImageModal('https://almahdyoon.com/main/wp-content/uploads/2020/08/2-scaled.jpg')">
+                    <img src="https://almahdyoon.com/main/wp-content/uploads/2020/08/2-scaled.jpg" alt="شجرة نسب الامام احمد الحسن" onerror="this.src=''; this.alt='فشل تحميل الصورة'; this.style.display='none';">
+                    <div class="gallery-overlay">
+                        <span class="zoom-icon">🔍</span>
+                        <p>اضغط للتكبير</p>
+                    </div>
+                    <div class="mt-4 p-4 bg-white rounded-lg">
+                        <p class="text-center text-gray-700 font-medium">وهذه صورة سكانير لشجرة نسب الامام احمد الحسن (ع) - إضغط للحجم الطبيعي للصورة</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item" onclick="openImageModal('https://almahdyoon.com/main/wp-content/uploads/2020/08/3.jpg')">
+                    <img src="https://almahdyoon.com/main/wp-content/uploads/2020/08/3.jpg" alt="السيد محسن صالح حسين سلمان" onerror="this.src=''; this.alt='فشل تحميل الصورة'; this.style.display='none';">
+                    <div class="gallery-overlay">
+                        <span class="zoom-icon">🔍</span>
+                        <p>اضغط للتكبير</p>
+                    </div>
+                    <div class="mt-4 p-4 bg-white rounded-lg">
+                        <p class="text-center text-gray-700 font-medium">السيد محسن صالح حسين سلمان رئيس عشيرة آل مهدي (عم الامام احمد اليماني ع) يحمل شهادة تثبت ان نسبهم منقطع ويرجع الى الامام المهدي ع</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="image-modal" id="imageModal">
+        <div class="image-modal-content">
+            <button class="image-close-button" onclick="closeImageModal()">×</button>
+            <img id="modalImage" src="" alt="صورة مكبرة" class="zoomable-image" onclick="toggleImageZoom()">
+            <div class="image-controls">
+                <button class="image-control-btn" onclick="zoomIn()" title="تكبير">+</button>
+                <button class="image-control-btn" onclick="zoomOut()" title="تصغير">−</button>
+                <button class="image-control-btn" onclick="resetZoom()" title="الحجم الأصلي">⌂</button>
+                <button class="image-control-btn" onclick="downloadImage()" title="تحميل الصورة">⬇</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Section -->
+    <div class="gallery-section">
+        <div class="gallery-container">
+            <div class="gallery-header">
+                <span class="gallery-icon">🎥</span>
+                <h2>الفيديو التوثيقي</h2>
+            </div>
+            
+            <div class="video-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);">
+                <iframe 
+                    src="https://www.youtube.com/embed/YvubcPqQ1B8" 
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 15px;"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            
+            <div class="mt-6 p-6 bg-blue-50 rounded-lg border-2 border-blue-200">
+                <p class="text-center text-blue-800 font-medium text-lg">
+                    📹 فيديو توثيقي يوضح تفاصيل إضافية حول نسب الإمام أحمد الحسن عليه السلام
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Note Section -->
+    <div class="important-note-section">
+        <div class="note-container">
+            <div class="note-header">
+                <span class="warning-icon">⚠️</span>
+                <h2>توضيح مهم</h2>
+            </div>
+            
+            <div class="note-content">
+                <p class="main-note">
+                   الشجرة ليست حجة على الناس ولا دليل ان الامام احمد الحسن (ع) وصي ورسول الامام المهدي (ع). الشجرة تم اعلانها بعد سنوات من دعوة الامام احمد الحسن (ع).
+                </p>
+                
+                <div class="detailed-explanation">
+                    <p>
+                        فصحة النسب تعرف بالوثائق الرسمية او علماء الانساب او قول شخص مقطوع بصدقه والطريقان الاولان غير ممكنان بالنسبة للامام المهدي محمد ابن الحسن (ع) لغيبته فلم يبق الا الطريق الثالث. وهو يثبت بمعرفة ان الامام احمد الحسن (ع) هو المهدي الاول بالوصية والعلم والراية والادلة التي اتى بها فيعرف ان نسبه يرجع الى الامام المهدي (ع). تماما كما عرفنا ان رسول الله (ص) يرجع نسبه الى نبي الله ابراهيم (ع) مع عدم وجود اي نسب متصل الى نبي الله ابراهيم (ع).
+                    </p>
+                    
+                    <p>
+                        فالشجرة اعلنت بعد ان افترى اتباع المراجع نسبا للامام احمد الحسن (ع) واتوا بشخص قالوا انه من عشيرة الامام احمد الحسن (ع) وقالوا ان له نسب متصل واتوا بشجرة كذب فالشهود في الفيديو ومنهم عم الامام (ع) الذي هو رئيس العشيرة يشهدون انهم منقطعون النسب الى شخص معين هذا الشخص الذي لم يكن يعرف من هو بين الامام احمد الحسن ع انه الامام المهدي محمد ابن الحسن (ع).
+                    </p>
+                    
+                    <p>
+                        فالاحتجاج فهو بكونه خال اصله عند الناس
+                    </p>
+                    
+                    <div class="hadith-quote">
+                        <p>
+                            قال أمير المؤمنين (ع) على منبر الكوفة: <strong>"لابد من وجود رحى تطحن فإذا قامت على قطبها وثبتت على ساقها بعث الله عليها عبداً عنيفاً خاملاً أصله يكون النصر معه أصحابه الطويلة شعورهم أصحاب السبال سود ثيابهم أصحاب رايات سود ويل لمن ناواهم …"</strong>
+                        </p>
+                        <cite>غيبة النعماني ص265</cite>
+                    </div>
+                    
+                    <p>
+                        وقوله (خاملاً أصله) فيه إشارة واضحة إلى أن اليماني منقطع النسب وسيواجه حملة من التشكيك في رجوع نسبه إلى الإمام المهدي (ع) لأن هذا الأمر جديد ومخفي على الناس وغير مألوف لديهم وفعلاً هذا ماواجهه السيد أحمد الحسن وصي ورسول الإمام المهدي (ع) واليماني الموعود عندما أعلن أن نسبه ينتهي إلى الإمام المهدي (ع).
+                    </p>
+                    
+                    <div class="evidence-section">
+                        <h3>دليل ميداني للإشارة في قضية (خامل الأصل)</h3>
+                        <p>
+                            هذه تتمة ودليل ميداني للأشارة في قضية (خامل الاصل) ولقد ثبتت علی الواقع الخارجي والتي هي صفة صاحب الامر الیماني الموعود السيد احمد الحسن علیه السلام.
+                        </p>
+                        
+                        <p>
+                            لقد أنعقدت سنة (1425هـ) جلستان فی دیوان احد كبار اعمام السيد احمد الحسن علیه السلام في مدينة البصرة لاستبیان حقیقة نسب السید احمد علیه السلام وکان الحضور یزیدون عن الخمسین شخص ومعروف لدی المتشرعة أنّ القسامة الشرعية فی قضیة القتل وهي اعلى نصاب للقسامة تثبت بخمسین شخص بغض النظر عن عدالتهم ويؤخذ بشهادتهم بتشخيص الفرد الجاني.
+                        </p>
+                        
+                        <p>
+                            فلقد کان الذين حضروا يزيدون عن الخمسین فی تلك الجلستین من شرائح متنوعة من وقبائل مختلفة وأعترف عشیرة الصیامر وهي عشیرة غیر علویة بأن اسرة السید احمد الحسن الذين یسکنون في قریتهم منذ عشرات السنین لا یرتبطون معهم بالنسب وأنما الارتباط الذی حصل منذ عشرات السنین هو ارتباط سببي حدث بسبب نزول اسرة السید فی المکان الذي تقطنه عشيرة الصیامر منذ ذلك الوقت فتوهّم البعض وغیره وهو بأن السید احمد علیه السلام من عشیرة الصیامر.
+                        </p>
+                        
+                        <p>
+                            واما كبار اعمام السید فطُلب منهم ان ینسبوا انفسهم الی اي العشائر او القبائل التي یتصلون بها فلم یستطیعوا ذلك بل وطُلب منهم ان یذکروا اسم الاب الرابع ومن قبله وقبله؛ او يبينوا الشجرة النسبية لأسرة السيد احمد الحسن … فلم یستطیعوا ان یذکروا واحداً من سلسلة آبائهم بعد الاب الرابع بل انّ احد كبار اعمام السيد علیه السلام قال بأنه طرق كثيراً من الابواب في مجال النسابين لإثبات نسبهم اذا كانوا يعودون الى احدى القبائل الغیر علویة فلم يصل الا الى طرق مسدودة وقال انه جاءه احد الرجال قبل عشرات السنين قبل ظهور قضية السيد احمد الحسن عليه السلام فأخبره بأن لا يتعب نفسه في اثبات نسبهم لأنهم يعودون للإمام المهدي (ع) نسبا.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="control-btn" onclick="expandAll()">توسيع الكل</button>
+        <button class="control-btn" onclick="collapseAll()">طي الكل</button>
+        <button class="control-btn" onclick="scrollToTop()">العودة للأعلى</button>
+    </div>
+
+    <script>
+        const familyData = {
+            name: "الإمام أحمد الحسن",
+            title: "وصي ورسول الإمام المهدي ص واليماني الموعود",
+            description: "وصي ورسول الامام المهدي ص وأول المهديين المذكور في وصية رسول الله ص ليلة وفاته",
+            isImam: true,
+            birthYear: "1968م",
+            deathYear: "لا يزال حيا",
+            deathPlace: "",
+            children: [{
+                name: "السيد إسماعيل",
+                title: "والد الإمام",
+                description: "السيد إسماعيل والد الإمام أحمد الحسن",
+                isImam: false,
+                children: [{
+                    name: "السيد صالح",
+                    title: "من السادة الأشراف",
+                    description: "من نسل آل البيت الكرام",
+                    isImam: false,
+                    children: [{
+                        name: "السيد حسين",
+                        title: "من السادة الأشراف",
+                        description: "من السلالة الطاهرة",
+                        isImam: false,
+                        children: [{
+                            name: "السيد سلمان",
+                            title: "من آل البيت",
+                            description: "من نسل الأئمة الأطهار",
+                            isImam: false,
+                            children: [{
+                                name: "الإمام محمد بن الحسن المهدي",
+                                title: "محمد المستحفظ من آل محمد عليهم السلام",
+                                description: "ثم يكون من بعده اثنا عشر مهديا ، فإذا حضرته الوفاة فليسلمها إلى ابنه أول المقربين (وفي مصادر اول المهديين) له ثلاثة أسامي : اسم كاسمي واسم أبي وهو عبد الله وأحمد ، والاسم الثالث : المهدي ، هو أول المؤمنين.",
+                                isImam: true,
+                                birthYear: "15 شعبان 255هـ",
+                                deathYear: "لا يزال حيا",
+                                deathPlace: "في الغيبة الكبرى",
+                                children: [{
+                                    name: "الإمام الحسن العسكري",
+                                    title: "الحسن الفاضل",
+                                    description: "فإذا حضرته الوفاة فليسلمها إلى ابنه محمد المستحفظ من آل محمد عليهم السلام . فذلك اثنا عشر إماما",
+                                    isImam: true,
+                                    birthYear: "8 ربيع الآخر 232هـ",
+                                    deathYear: "8 ربيع الأول 260هـ",
+                                    deathPlace: "سامراء - العراق (مسموم)",
+                                    children: [{
+                                        name: "الإمام علي الهادي",
+                                        title: "علي الناصح",
+                                        description: "فإذا حضرته الوفاة فليسلمها إلى ابنه الحسن الفاضل",
+                                        isImam: true,
+                                        birthYear: "5 رجب 212هـ",
+                                        deathYear: "3 رجب 254هـ",
+                                        deathPlace: "سامراء - العراق (مسموم)",
+                                        children: [{
+                                            name: "الإمام محمد الجواد",
+                                            title: "محمد الثقة التقي",
+                                            description: "فإذا حضرته الوفاة فليسلمها إلى ابنه علي الناصح",
+                                            isImam: true,
+                                            birthYear: "10 رجب 195هـ",
+                                            deathYear: "أواخر ذو القعدة 220هـ",
+                                            deathPlace: "بغداد - العراق (مسموم)",
+                                            children: [{
+                                                name: "الإمام علي الرضا",
+                                                title: "علي الرضا",
+                                                description: "فإذا حضرته الوفاة فليسلمها إلى ابنه محمد الثقة التقي",
+                                                isImam: true,
+                                                birthYear: "11 ذو القعدة 148هـ",
+                                                deathYear: "أواخر صفر 203هـ",
+                                                deathPlace: "طوس - إيران (مسموم)",
+                                                children: [{
+                                                    name: "الإمام موسى الكاظم",
+                                                    title: "موسى الكاظم",
+                                                    description: "فإذا حضرته الوفاة فليسلمها إلى ابنه علي الرضا",
+                                                    isImam: true,
+                                                    birthYear: "7 صفر 128هـ",
+                                                    deathYear: "25 رجب 183هـ",
+                                                    deathPlace: "بغداد - العراق (مسموم في السجن)",
+                                                    children: [{
+                                                        name: "الإمام جعفر الصادق",
+                                                        title: "جعفر الصادق",
+                                                        description: "فإذا حضرته الوفاة فليسلمها إلى ابنه موسى الكاظم",
+                                                        isImam: true,
+                                                        birthYear: "17 ربيع الأول 83هـ",
+                                                        deathYear: "25 شوال 148هـ",
+                                                        deathPlace: "المدينة المنورة - الحجاز (مسموم)",
+                                                        children: [{
+                                                            name: "الإمام محمد الباقر",
+                                                            title: "محمد الباقر",
+                                                            description: "فإذا حضرته الوفاة فليسلمها إلى ابنه جعفر الصادق",
+                                                            isImam: true,
+                                                            birthYear: "1 رجب 57هـ",
+                                                            deathYear: "7 ذو الحجة 114هـ",
+                                                            deathPlace: "المدينة المنورة - الحجاز (مسموم)",
+                                                            children: [{
+                                                                name: "الإمام علي زين العابدين",
+                                                                title: "سيد العابدين ذي الثفنات علي",
+                                                                description: "فإذا حضرته الوفاة فليسلمها إلى ابنه محمد الباقر",
+                                                                isImam: true,
+                                                                birthYear: "5 شعبان 38هـ",
+                                                                deathYear: "25 محرم 95هـ",
+                                                                deathPlace: "المدينة المنورة - الحجاز (مسموم)",
+                                                                children: [{
+                                                                    name: "الإمام الحسين",
+                                                                    title: "الحسين الشهيد الزكي المقتول",
+                                                                    description: "فإذا حضرته الوفاة فليسلمها إلى ابنه سيد العابدين ذي الثفنات علي",
+                                                                    isImam: true,
+                                                                    birthYear: "3 شعبان 4هـ",
+                                                                    deathYear: "10 محرم 61هـ",
+                                                                    deathPlace: "كربلاء - العراق (شهيد)",
+                                                                    children: [{
+                                                                        name: "الإمام علي بن أبي طالب",
+                                                                        title: "أمير المؤمنين",
+                                                                        description: "قال رسول الله ص في الليلة التي كانت فيها وفاته لعلي ع : يا أبا الحسن أحضر صحيفة ودواة . فاملا رسول الله ص وصيته حتى قال : يا علي إنه سيكون بعدي اثنا عشر إماما ومن بعدهم إثنا عشر مهديا ، فأنت يا علي أول الاثني عشر إماما فإذا حضرتك الوفاة فسلمها إلى ابني الحسن البر الوصول ، فإذا حضرته الوفاة فليسلمها إلى ابني الحسين الشهيد الزكي المقتول",
+                                                                        isImam: true,
+                                                                        birthYear: "13 رجب 23 ق.هـ",
+                                                                        deathYear: "21 رمضان 40هـ",
+                                                                        deathPlace: "الكوفة - العراق (شهيد)",
+                                                                        children: [{
+                                                                            name: "عبد مناف (أبو طالب)",
+                                                                            title: "والد أمير المؤمنين",
+                                                                            description: "الناصرَ الأوفى لرسول الله مؤمناً موحِّداً",
+                                                                            isImam: false,
+                                                                            birthYear: "85 ق.هـ",
+                                                                            deathYear: "3 ق.هـ",
+                                                                            deathPlace: "مكة المكرمة",
+                                                                            children: [{
+                                                                                name: "شيبة الحمد (عبد المطلب)",
+                                                                                title: "جد النبي الأكرم",
+                                                                                description: "مؤمناً موحِّداً على ملّة إبراهيم (حنيفاً)، ولم يعبد الأصنام ولا يستقسم بالأزلام، وهو من السلسلة الطاهرة لآباء النبي.",
+                                                                                isImam: false,
+                                                                                birthYear: "127 ق.هـ",
+                                                                                deathYear: "45 ق.هـ",
+                                                                                deathPlace: "مكة المكرمة",
+                                                                                children: []
+                                                                            }]
+                                                                        }]
+                                                                    }]
+                                                                }]
+                                                            }]
+                                                        }]
+                                                    }]
+                                                }]
+                                            }]
+                                        }]
+                                    }]
+                                }]
+                            }]
+                        }]
+                    }]
+                }]
+            }]
+        };
+
+        function createPersonCard(person, level = 0) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'generation-container';
+            
+            const personCard = document.createElement('div');
+            personCard.className = `person-card ${person.isImam ? 'imam-card' : ''}`;
+            
+            personCard.innerHTML = `
+                ${person.children && person.children.length > 0 ? 
+                    `<button class="expand-button" onclick="toggleChildren(this)">+</button>` : ''
+                }
+                ${person.isImam ? '<span class="crown">👑</span>' : ''}
+                <div class="person-name">${person.name}</div>
+                <div class="person-title">${person.title}</div>
+                <div class="dates-info">
+                    ${person.birthYear ? `<span class="birth-date">📅 ${person.birthYear}</span>` : '<span></span>'}
+                    ${person.deathYear ? `<span class="death-date">⚰️ ${person.deathYear}</span>` : '<span></span>'}
+                </div>
+            `;
+            
+            personCard.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('expand-button')) {
+                    if (person.name === "الإمام أحمد الحسن") {
+                        expandAll();
+                    }
+                    showPersonInfo(person);
+                }
+            });
+            
+            cardDiv.appendChild(personCard);
+            
+            if (person.children && person.children.length > 0) {
+                const childrenContainer = document.createElement('div');
+                childrenContainer.className = 'children-container';
+                
+                person.children.forEach(child => {
+                    const connectionLine = document.createElement('div');
+                    connectionLine.className = 'connection-line';
+                    childrenContainer.appendChild(connectionLine);
+                    
+                    const childCard = createPersonCard(child, level + 1);
+                    childrenContainer.appendChild(childCard);
+                });
+                
+                cardDiv.appendChild(childrenContainer);
+            }
+            
+            return cardDiv;
+        }
+        
+        function toggleChildren(button) {
+            const container = button.parentElement.parentElement.querySelector('.children-container');
+            if (container) {
+                if (container.classList.contains('active')) {
+                    container.classList.remove('active');
+                    button.textContent = '+';
+                    button.classList.remove('expanded');
+                } else {
+                    container.classList.add('active');
+                    button.textContent = '−';
+                    button.classList.add('expanded');
+                }
+            }
+        }
+        
+        function showPersonInfo(person) {
+            const modal = document.getElementById('infoModal');
+            const content = document.getElementById('modalContent');
+            
+            content.innerHTML = `
+                <div class="text-center mb-8">
+                    ${person.isImam ? '<div class="text-5xl mb-4">👑</div>' : '<div class="text-5xl mb-4">🔸</div>'}
+                    <h2 class="text-3xl font-bold text-gray-800 mb-3">${person.name}</h2>
+                    <p class="text-xl text-blue-600 font-semibold">${person.title}</p>
+                    <div class="mt-4 space-y-2">
+                        ${person.birthYear ? `<p class="text-green-600 font-medium text-lg">📅 المولود: ${person.birthYear}</p>` : ''}
+                        ${person.deathYear ? `<p class="text-red-600 font-medium text-lg">⚰️ الوفاة: ${person.deathYear}</p>` : ''}
+                        ${person.deathPlace ? `<p class="text-purple-600 font-medium text-lg">📍 مكان الوفاة: ${person.deathPlace}</p>` : ''}
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-lg mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3 text-lg">${person.isImam ? 'من وصية رسول الله ص ليلة وفاته:' : 'نبذة:'}</h3>
+                    <p class="text-gray-700 leading-relaxed text-base">${person.description}</p>
+                </div>
+                
+                <div class="text-center">
+                    <span class="inline-block px-6 py-3 rounded-full text-base font-semibold ${
+                        person.isImam ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'
+                    }">
+                        ${person.isImam ? '👑 إمام معصوم' : 
+                         person.name === 'عبد المطلب' ? '🔸 جد النبي و سيد قريش' :
+                         person.name === 'أبو طالب' ? '🔸 عم النبي ص ووالد أمير المؤمنين علي ع' :
+                         '🔸 سيد شريف'}
+                    </span>
+                    
+                    ${person.name === "الإمام أحمد الحسن" ? `
+                        <div class="mt-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200">
+                            <p class="text-blue-800 text-lg font-medium cursor-pointer hover:text-blue-600 transition-colors duration-300" 
+                               onclick="window.open('https://almahdyoon.com/main/sira/', '_blank')"
+                               style="text-decoration: none;">
+                                📖 اضغط هنا للاطلاع على سيرة الإمام أحمد الحسن (ع) بالتفصيل.
+                            </p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('infoModal').classList.remove('active');
+        }
+        
+        // Image gallery functions
+        let currentZoom = 1;
+        let currentImageSrc = '';
+        
+        function openImageModal(imageSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = imageSrc;
+            currentImageSrc = imageSrc;
+            currentZoom = 1;
+            modalImage.style.transform = 'scale(1)';
+            modalImage.classList.remove('zoomed');
+            modal.classList.add('active');
+        }
+        
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+            currentZoom = 1;
+            currentImageSrc = '';
+        }
+        
+        function toggleImageZoom() {
+            const modalImage = document.getElementById('modalImage');
+            if (currentZoom === 1) {
+                currentZoom = 2;
+                modalImage.style.transform = 'scale(2)';
+                modalImage.classList.add('zoomed');
+            } else {
+                currentZoom = 1;
+                modalImage.style.transform = 'scale(1)';
+                modalImage.classList.remove('zoomed');
+            }
+        }
+        
+        function zoomIn() {
+            const modalImage = document.getElementById('modalImage');
+            currentZoom = Math.min(currentZoom + 0.5, 5);
+            modalImage.style.transform = `scale(${currentZoom})`;
+            if (currentZoom > 1) {
+                modalImage.classList.add('zoomed');
+            }
+        }
+        
+        function zoomOut() {
+            const modalImage = document.getElementById('modalImage');
+            currentZoom = Math.max(currentZoom - 0.5, 0.5);
+            modalImage.style.transform = `scale(${currentZoom})`;
+            if (currentZoom <= 1) {
+                modalImage.classList.remove('zoomed');
+            }
+        }
+        
+        function resetZoom() {
+            const modalImage = document.getElementById('modalImage');
+            currentZoom = 1;
+            modalImage.style.transform = 'scale(1)';
+            modalImage.classList.remove('zoomed');
+        }
+        
+        function downloadImage() {
+            if (currentImageSrc) {
+                const link = document.createElement('a');
+                link.href = currentImageSrc;
+                link.download = 'شجرة_نسب_الامام_احمد_الحسن.jpg';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+        
+        function expandAll() {
+            const allContainers = document.querySelectorAll('.children-container');
+            const allButtons = document.querySelectorAll('.expand-button');
+            
+            allContainers.forEach(container => container.classList.add('active'));
+            allButtons.forEach(button => {
+                button.textContent = '−';
+                button.classList.add('expanded');
+            });
+        }
+        
+        function collapseAll() {
+            const allContainers = document.querySelectorAll('.children-container');
+            const allButtons = document.querySelectorAll('.expand-button');
+            
+            allContainers.forEach(container => container.classList.remove('active'));
+            allButtons.forEach(button => {
+                button.textContent = '+';
+                button.classList.remove('expanded');
+            });
+        }
+        
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Initialize the tree
+        document.addEventListener('DOMContentLoaded', () => {
+            const treeContainer = document.getElementById('familyTree');
+            const rootCard = createPersonCard(familyData);
+            treeContainer.appendChild(rootCard);
+            
+            // Auto-expand first level
+            setTimeout(() => {
+                const firstButton = document.querySelector('.expand-button');
+                if (firstButton) {
+                    firstButton.click();
+                }
+            }, 500);
+        });
+        
+        // Close modal when clicking outside
+        document.getElementById('infoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'infoModal') {
+                closeModal();
+            }
+        });
+        
+        // Close image modal when clicking outside
+        document.addEventListener('DOMContentLoaded', () => {
+            const imageModal = document.getElementById('imageModal');
+            if (imageModal) {
+                imageModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'imageModal') {
+                        closeImageModal();
+                    }
+                });
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'979f0d56f4f2d0d3',t:'MTc1NzAwNTMyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
